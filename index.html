@@ -52,12 +52,23 @@ h3.sec{font-size:14px;letter-spacing:1px;color:var(--brand);margin:18px 0 8px;te
 .daydone{background:#14532d;color:#86efac;border-radius:10px;padding:10px 14px;font-weight:700;display:none;margin:14px 0}
 .daydone.show{display:block}
 footer{font-size:11px;color:#64748b;text-align:center;padding:8px}
+#guideOv{position:fixed;inset:0;background:rgba(10,18,32,.75);display:none;align-items:center;justify-content:center;z-index:60}
+#guideOv.open{display:flex}
+.gbox{background:#fff;border-radius:14px;padding:24px 30px;width:min(860px,96vw);max-height:90vh;overflow-y:auto;font-size:14px;line-height:1.55}
+.gbox h2{color:var(--brand);margin-bottom:8px}
+.gbox h3{color:var(--brand);margin:16px 0 6px;font-size:15px}
+.gbox ol,.gbox ul{margin-left:22px}
+.gbox li{margin:5px 0}
+.gcall{background:#e7edf7;border-left:4px solid var(--brand);padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0}
+.gwarn{background:#fbe9e7;border-left:4px solid var(--bad);padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0}
+kbd{background:#eef2f7;border:1px solid #cbd5e1;border-radius:5px;padding:1px 7px;font-size:12px;font-family:Consolas,monospace}
 @media(max-width:800px){#side{display:none}}
 </style></head><body>
 <header>
 <h1>⛏ 30-Day SAP GRC/Security/Fiori Training App</h1>
 <div id="overall"><div id="overallFill"></div></div>
 <span id="overallTxt"></span>
+<button onclick="openGuide()">❓ Guide</button>
 <button onclick="window.print()">🖨 Print day</button>
 <button onclick="resetAll()" style="background:#7c2d12">↺ Reset progress</button>
 </header>
@@ -91,7 +102,7 @@ function paintOverall(){
 }
 function buildSidebar(){
   const el=document.getElementById('side');let html='';
-  const weeks=[[1,7,'WEEK 1 — Foundations'],[8,14,'WEEK 2 — Quality'],[15,21,'WEEK 3 — Structure'],[22,30,'WEEK 4 — Month 1 close'],[31,37,'WEEK 5 — Audit opens'],[38,44,'WEEK 6 — Bridge'],[45,51,'WEEK 7 — People'],[52,58,'WEEK 8 — Improve'],[59,65,'WEEK 9 — Strategy'],[66,72,'WEEK 10 — Provision'],[73,79,'WEEK 11 — Storm'],[80,86,'WEEK 12 — Deliver'],[87,90,'WEEK 13 — Handover']];
+  const weeks=[[1,7,'WEEK 1 — Foundations'],[8,14,'WEEK 2 — Quality'],[15,21,'WEEK 3 — Structure'],[22,28,'WEEK 4 — Prove it'],[29,30,'WEEK 5 — Graduation']];
   weeks.forEach(w=>{html+='<div class="wk">'+w[2]+'</div>';
     DAYS.filter(d=>d.n>=w[0]&&d.n<=w[1]).forEach(d=>{
       const dd=dayDone(d.n);
@@ -130,5 +141,53 @@ function render(){
   buildSidebar();
 }
 function resetAll(){if(confirm('Reset ALL progress? This cannot be undone.')){state={};save();render()}}
+
+function openGuide(){document.getElementById('guideOv').classList.add('open')}
+function closeGuide(){document.getElementById('guideOv').classList.remove('open');localStorage.setItem('sap_seen','1')}
+if(!localStorage.getItem('sap_seen'))openGuide();
+document.addEventListener('keydown',e=>{
+ if(document.getElementById('guideOv').classList.contains('open'))return;
+ if(e.key==='ArrowLeft'&&cur>1)go(cur-1);
+ if(e.key==='ArrowRight'&&cur<30)go(cur+1);});
+
 render();paintOverall();
-</script></body></html>
+</script>
+<div id="guideOv"><div class="gbox">
+<h2>❓ Trainee Guide — How This App Works</h2>
+<p>This app is your 30-day hands-on companion for the SAP GRC / Security / Fiori support tutorial. It tells you <b>what to do each day</b>, shows you <b>where to click in SAP</b>, and records your progress as you work. <b>You perform the real work on your live SAP landscape (DEV/QAS)</b> — the app is your checklist, map, and logbook in one.</p>
+<h3>1 · First run</h3>
+<ol>
+<li>Open the app from the link your trainer gave you (or double-click the HTML file if running locally).</li>
+<li>Your progress is saved <b>automatically in this browser</b> (localStorage) — no login, no accounts. Use the <b>same browser on the same device</b> every day. Different device = separate progress.</li>
+<li>Pick <b>Day 1</b> in the sidebar and start. Work days in order — later days assume earlier ones are done.</li>
+</ol>
+<h3>2 · The screen layout</h3>
+<ul>
+<li><b>Top bar:</b> your overall progress (days done · % of all tasks) · ❓ this guide · 🖨 print the current day for your trainer · ↺ reset (clears everything — careful).</li>
+<li><b>Left sidebar:</b> 5 weeks · 30 day-chips. Each chip shows your step progress (e.g. 4/7). A chip turns <b style="color:#14532d;background:#d9f2dd;padding:0 8px;border-radius:8px">green</b> when the whole day is complete. Click any chip to jump to that day.</li>
+<li><b>Main panel:</b> today's full briefing.</li>
+</ul>
+<h3>3 · How to work each day</h3>
+<ol>
+<li><b>Objective</b> — what you must be able to do by the end of the day.</li>
+<li><b>Safety Gate (red box)</b> — read it, then tick <i>"I have read and understood this gate."</i> ⛔ Gates are law: anything they forbid in production stays forbidden until your trainer signs off. No initials, no action.</li>
+<li><b>Navigation & sample screens</b> — the 📍 box lists the exact SAP transaction codes and menu paths for that day, split by system (S/4HANA GUI · Fiori FES · GRC 12 NWBC). The screenshots are <b>simulated guides</b> — the menus and field names are accurate; the data is sample data. Match the <i>structure</i>, not the values.</li>
+<li><b>Procedure steps</b> — execute each step <b>on your live SAP system</b>, then tick it here. Ticking is your execution log. If a step fails in SAP: stop, screenshot, and ask your trainer — don't improvise past safety gates.</li>
+<li><b>Verification</b> — the self-checks that prove the day worked. Tick each only after verifying on the real system.</li>
+<li><b>Quiz</b> — answer aloud or in writing <b>before</b> pressing "Show answer." Discuss any miss with your trainer.</li>
+<li><b>Sign-off</b> — your trainer enters initials + date after reviewing your work. Then the day turns green.</li>
+</ol>
+<h3>4 · Rules that keep you safe</h3>
+<div class="gwarn">DEV and QAS are your practice ground — build, break, fix freely. Production (PRD) actions happen <b>only</b> on days marked with a production gate, and <b>only</b> with your trainer's written initials. When unsure whether something is allowed: it isn't — until you ask.</div>
+<h3>5 · Good to know</h3>
+<ul>
+<li>Navigate days with <kbd>←</kbd> <kbd>→</kbd> arrow keys.</li>
+<li>"Print day" produces a clean page you can hand to your trainer as evidence.</li>
+<li>Lost your progress? It only disappears if you clear browser data or press Reset. On a shared machine, log out of the OS account or ask IT how to keep a separate browser profile.</li>
+<li>The quizzes are open-book: the goal is understanding, not memory.</li>
+</ul>
+<div class="gcall"><b>Your trainer's expectations:</b> tick steps honestly (only after executing them), respect every red gate, and ask early — "I need a hint" at minute 20 is senior behavior.</div>
+<div style="margin-top:14px"><button onclick="closeGuide()" style="background:#c0392b">Start training →</button></div>
+</div></div>
+
+</body></html>
