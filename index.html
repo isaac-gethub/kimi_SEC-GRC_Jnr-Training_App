@@ -103,10 +103,10 @@ kbd{background:#eef2f7;border:1px solid #cbd5e1;border-radius:5px;padding:1px 7p
 @media(max-width:600px){header{padding:8px 10px;gap:8px}header h1{font-size:14px;flex:1 1 100%}#overall{min-width:90px}.ibox{padding:12px}.ibox table{font-size:12px}.ibox .hide-s{display:none}#content{padding:12px}}
 </style></head><body>
 <header>
-<h1>⛏ 30-Day SAP GRC/Security/Fiori Training App <span style="font-size:10px;background:#c0392b;border-radius:8px;padding:1px 8px;margin-left:6px">v3.6</span></h1>
+<h1>⛏ 30-Day SAP GRC/Security/Fiori Training App <span style="font-size:10px;background:#c0392b;border-radius:8px;padding:1px 8px;margin-left:6px">v3.7</span></h1>
 <div id="overall"><div id="overallFill"></div></div>
 <span id="overallTxt"></span>
-<button id="menuBtn" onclick="document.getElementById('side').classList.toggle('open')">☰ Days</button><button onclick="openGuide()">❓ Guide</button>
+<button id="menuBtn" onclick="document.getElementById('side').classList.toggle('open')">☰ Days</button><button onclick="openGuide()">❓ Guide</button><button id="hcBtn" onclick="openHC()" style="background:#7c2d12">📖 COURSE_HARD COPY</button>
 <button onclick="window.print()">🖨 Print day</button>
 <button id="insBtn" onclick="openIns()" style="background:#14532d">👩‍🏫 Instructor</button><span id="who"></span><button onclick="doSignOut()" style="background:#475569">Sign out</button>
 </header>
@@ -136,6 +136,7 @@ kbd{background:#eef2f7;border:1px solid #cbd5e1;border-radius:5px;padding:1px 7p
 <li><b>Procedure steps</b> — execute each step <b>on your live SAP system</b>, then tick it here. Ticking is your execution log. If a step fails in SAP: stop, screenshot, and ask your trainer — don't improvise past safety gates.</li>
 <li><b>Verification</b> — the self-checks that prove the day worked. Tick each only after verifying on the real system.</li>
 <li><b>Quiz</b> — answer aloud or in writing <b>before</b> pressing "Show answer." Discuss any miss with your trainer.</li>
+<li><b>Course hard copy</b> — the 📖 COURSE_HARD COPY button in the top bar opens the whole 30-day course as a document you can read online or download.</li>
 <li><b>Evidence</b> — add a screenshot or PDF (max 5 MB) and a short note showing what you did on the live SAP system: who, what, when, system and client. Never include passwords and hide personal data. Your instructor opens it when grading, and it locks once the day is passed.</li>
 <li><b>Sign-off</b> — your instructor reviews your work on the live SAP system and signs the day off in this app (name, date and an evidence note). Then the day turns green.</li>
 </ol>
@@ -382,6 +383,25 @@ function insBoard(){
   if(isAdmin){h+='<h3 style="margin-top:14px;font-size:15px;color:#1f3864">Enrol a person</h3><p style="font-size:12px;color:#64748b">They sign in with their existing TIB email and password. If they have no TIB account yet, create it first.</p><div class="row"><div><label style="font-size:12px">Email</label><input id="ne"></div><div><label style="font-size:12px">Full name</label><input id="nn"></div><div><label style="font-size:12px">Cohort</label><input id="nc"></div><div><label style="font-size:12px">Role</label><select id="nr"><option value="trainee">Trainee</option><option value="instructor">Instructor</option></select></div><div style="flex:0 0 auto"><button onclick="insEnrol()" style="background:#c0392b">Enrol</button></div></div>';
     const staff=INS.enr.filter(e=>e.role!=='trainee');h+='<p style="font-size:12px;color:#475569">Staff: '+staff.map(s=>X(s.full_name||s.email)+' ('+s.role+')').join(', ')+'</p>'}
   document.getElementById('insBody').innerHTML=h}
+const HC={pdf:'course/30-Day-Course-Hard-Copy.pdf',docx:'course/30-Day-Course-Hard-Copy.docx'};
+async function hcUrl(path,dl){const {data,error}=await SB.storage.from('d30-course').createSignedUrl(path,3600,dl?{download:dl}:undefined);return error?null:data.signedUrl}
+async function openHC(){
+  const ov=document.getElementById('insOv');ov.classList.add('open');const b=document.getElementById('insBody');
+  b.innerHTML='<p>Loading the course hard copy…</p>';
+  const [pu,du,pd]=await Promise.all([hcUrl(HC.pdf),hcUrl(HC.docx,'30-Day-Course-Hard-Copy.docx'),hcUrl(HC.pdf,'30-Day-Course-Hard-Copy.pdf')]);
+  let h='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>📖 COURSE_HARD COPY</h2><button onclick="closeIns()" style="background:#475569">Close ✕</button></div>';
+  h+='<p style="font-size:13px;color:#475569">The full 30-day course as a document. Read it here, or download it. For your own use only.</p>';
+  if(pu||du){h+='<p>'+(du?'<a href="'+du+'"><button>⬇ Download Word (.docx)</button></a> ':'')+(pd?'<a href="'+pd+'"><button>⬇ Download PDF</button></a> ':'')+(pu?'<a href="'+pu+'" target="_blank" rel="noopener"><button>↗ Open in a new tab</button></a>':'')+'</p>';
+    if(pu)h+='<iframe src="'+pu+'#view=FitH" title="Course hard copy" style="width:100%;height:68vh;border:1px solid #cbd5e1;border-radius:8px"></iframe><p style="font-size:12px;color:#64748b">If the page does not show on your phone, tap “Open in a new tab” or download it.</p>';
+    else h+='<p style="color:#b45309">The online view is not available yet. Use Download Word.</p>'}
+  else h+='<p style="color:#b45309"><b>The hard copy has not been uploaded yet.</b> '+(myRole==='admin'?'Upload it below.':'Ask your instructor.')+'</p>';
+  if(myRole==='admin')h+='<h3 style="margin-top:14px;font-size:15px;color:#1f3864">Admin: upload or replace</h3><p style="font-size:12px;color:#64748b">PDF is used for online display; Word is used for the download. Uploading replaces the old file.</p><div class="row"><div><label style="font-size:12px">PDF (online view)</label><input type="file" id="hcPdf" accept="application/pdf"></div><div><label style="font-size:12px">Word (download)</label><input type="file" id="hcDocx" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div><div style="flex:0"><button onclick="hcUpload()">Upload</button></div></div><div id="hcMsg" style="font-size:13px"></div>';
+  b.innerHTML=h}
+async function hcUpload(){const m=document.getElementById('hcMsg');const pf=document.getElementById('hcPdf').files[0],df=document.getElementById('hcDocx').files[0];
+  if(!pf&&!df){m.textContent='Choose a file first.';return}m.textContent='Uploading…';
+  try{if(pf){const r=await SB.storage.from('d30-course').upload(HC.pdf,pf,{upsert:true,contentType:'application/pdf'});if(r.error)throw r.error}
+    if(df){const r=await SB.storage.from('d30-course').upload(HC.docx,df,{upsert:true,contentType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});if(r.error)throw r.error}
+    openHC()}catch(e){m.textContent='Upload failed: '+(e.message||e)}}
 async function insPack(slug){
   const {data,error}=await SB.from('d30_instructor_docs').select('slug,title,days,body,sort').order('sort');
   if(error||!data){alert('Could not load the instructor pack: '+(error?error.message:'no access'));return}
@@ -433,7 +453,7 @@ async function insSign(email,day){
   const {error}=await SB.from('d30_signoff').delete().eq('email',email).eq('day',day);if(error){alert(error.message);return}
   INS.so=INS.so.filter(x=>!(x.email===email&&x.day===day));insTrainee(email)}
 
-window.doLogin=doLogin;window.doSignOut=doSignOut;window.openIns=openIns;window.insEnrol=insEnrol;window.insSign=insSign;window.evAdd=evAdd;window.evDel=evDel;window.evOpen=evOpen;window.insP2=insP2;window.insPack=insPack;window.insSaveSign=insSaveSign;
+window.doLogin=doLogin;window.doSignOut=doSignOut;window.openIns=openIns;window.insEnrol=insEnrol;window.insSign=insSign;window.evAdd=evAdd;window.evDel=evDel;window.evOpen=evOpen;window.insP2=insP2;window.insPack=insPack;window.openHC=openHC;window.hcUpload=hcUpload;window.insSaveSign=insSaveSign;
 bootAuth();
 
 var fb=document.getElementById('fallback');if(fb)fb.style.display='none';
